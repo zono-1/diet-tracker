@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17251f">
+  <meta name="description" content="食事・体重・運動・買い物をまとめて管理する減量トラッカー">
+  <title>Diet Tracker</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <style>
+    :root{color-scheme:light;--ink:#1c2923;--muted:#748078;--line:#e4e9e5;--paper:#f5f7f4;--card:#fff;--green:#315d48;--green2:#e8f0e9;--accent:#d4a45b;--danger:#a54141}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1050px;margin:auto;padding:20px 18px 96px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 26px}.brand{display:flex;align-items:center;gap:10px}.brand img{width:42px;height:42px}.brand h1{font-size:20px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+    .pill{border:1px solid var(--line);background:white;border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}
+    .hero{background:var(--green);color:white;border-radius:22px;padding:22px;margin-bottom:18px;display:flex;justify-content:space-between;gap:18px;align-items:center}.hero h2{font-size:22px;margin:0 0 6px}.hero p{margin:0;color:#d8e4dc;font-size:13px}.hero .date{font-size:12px;color:#d8e4dc;text-align:right}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat,.panel,.auth-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:7px}.stat small{color:var(--muted);font-size:11px}
+    .layout{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.panel h3{font-size:15px;margin:0 0 14px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.section-head h3{margin:0}
+    .tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 14px;margin-bottom:2px}.tab{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:999px;padding:9px 14px;color:var(--muted);font-size:13px}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+    .btn{border:0;background:var(--green);color:white;border-radius:11px;padding:10px 14px;font-weight:600}.btn.secondary{background:var(--green2);color:var(--green)}.btn.ghost{background:white;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#fff0f0;color:var(--danger)}
+    .field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:var(--muted)}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}.field textarea{min-height:76px;resize:vertical}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.form-actions{display:flex;gap:8px;flex-wrap:wrap}.record{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.record:last-child{border:0}.record strong{font-size:13px}.record p{margin:4px 0 0;color:var(--muted);font-size:12px}.record .value{font-weight:700;font-size:13px;white-space:nowrap}.empty{color:var(--muted);font-size:13px;padding:20px 0;text-align:center}
+    .notice{border-radius:12px;background:#fff7e8;color:#75511d;padding:12px;font-size:12px;line-height:1.6;margin:12px 0}.hidden{display:none!important}.auth-wrap{max-width:440px;margin:7vh auto;padding:18px}.auth-card h2{margin:0 0 8px}.auth-card>p{color:var(--muted);font-size:13px;line-height:1.6}.muted{color:var(--muted);font-size:12px}.error{color:var(--danger);font-size:12px;min-height:18px}.footer{margin-top:22px;text-align:center;color:var(--muted);font-size:11px}
+    @media(max-width:700px){.shell{padding:14px 14px 90px}.hero{padding:18px}.hero h2{font-size:19px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}.layout{grid-template-columns:1fr}.brand h1{font-size:18px}.form-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
+  </style>
+</head>
+<body>
+  <main id="authView" class="auth-wrap">
+    <div class="brand" style="margin:12px 0 20px"><img src="./icons/icon.svg" alt=""><div><h1>Diet Tracker</h1><p>毎日の記録を、シンプルに。</p></div></div>
+    <section class="auth-card">
+      <h2 id="authTitle">ログイン</h2>
+      <p>自分専用の減量管理スペースです。登録したアカウントでiPhoneとPCの記録を同期できます。</p>
+      <div class="field"><label for="email">メールアドレス</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" placeholder="8文字以上を推奨"></div>
+      <div class="form-actions"><button class="btn" id="authSubmit">ログイン</button><button class="btn secondary" id="toggleSignup">新規登録</button></div>
+      <p id="authMessage" class="error" role="status"></p>
+      <div id="configNotice" class="notice hidden">Supabaseの接続設定がまだありません。READMEの「Supabase設定」を完了するとログインできます。</div>
+    </section>
+  </main>
+
+  <main id="appView" class="shell hidden">
+    <header>
+      <div class="brand"><img src="./icons/icon.svg" alt=""><div><h1>Diet Tracker</h1><p>YOUR DAILY HEALTH LOG</p></div></div>
+      <button class="pill" id="logoutBtn">ログアウト</button>
+    </header>
+    <section class="hero"><div><h2>今日の積み重ねを記録しよう。</h2><p>食事・運動・体重をひとつの場所で管理。</p></div><div class="date" id="todayLabel"></div></section>
+    <nav class="tabs" aria-label="管理メニュー">
+      <button class="tab active" data-tab="dashboard">ダッシュボード</button><button class="tab" data-tab="meal">食事</button><button class="tab" data-tab="weight">体重</button><button class="tab" data-tab="exercise">運動</button><button class="tab" data-tab="todo">Todo</button><button class="tab" data-tab="shopping">買い物</button>
+    </nav>
+    <section id="dashboardPanel">
+      <div class="stats">
+        <div class="stat"><span>今日の摂取カロリー</span><strong id="calorieTotal">0 <small>kcal</small></strong><small>食事記録から集計</small></div>
+        <div class="stat"><span>たんぱく質</span><strong id="proteinTotal">0 <small>g</small></strong><small>食事記録から集計</small></div>
+        <div class="stat"><span>最新の体重</span><strong id="latestWeight">-- <small>kg</small></strong><small>最後に記録した値</small></div>
+      </div>
+      <div class="layout"><section class="panel"><h3>今日の記録</h3><div id="todayRecords" class="empty">まだ記録がありません。</div></section><section class="panel"><h3>今日のTodo</h3><div id="todayTodos" class="empty">Todoはありません。</div></section></div>
+    </section>
+    <section id="recordsPanel" class="panel hidden">
+      <div class="section-head"><h3 id="sectionTitle">記録</h3><span class="muted" id="recordCount"></span></div>
+      <form id="recordForm">
+        <div id="dynamicFields"></div>
+        <div class="form-actions"><button class="btn" type="submit">記録を保存</button><button class="btn ghost" type="reset">入力をクリア</button></div>
+      </form>
+      <div style="height:1px;background:var(--line);margin:18px 0"></div>
+      <h3>記録一覧</h3><div id="recordList" class="empty">読み込み中...</div>
+    </section>
+    <div class="footer">記録データはログイン中のアカウントに紐づけて保存されます。</div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Supabase URL と anon key はアプリ内の設定画面から登録します。
+    const CONFIG_KEY = "dietTrackerSupabaseConfig";
+    let supabaseClient = null, currentUser = null, records = [], activeTab = "dashboard", signupMode = false;
+    const $ = id => document.getElementById(id);
+    const today = () => new Date().toLocaleDateString("sv-SE");
+    const config = () => { try { return JSON.parse(localStorage.getItem(CONFIG_KEY) || "null"); } catch { return null; } };
+    function initClient(){ const c=config(); if(!c?.url || !c?.key || !window.supabase) return false; supabaseClient=window.supabase.createClient(c.url,c.key); return true; }
+    function showAuth(message=""){ $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("authMessage").textContent=message; $("configNotice").classList.toggle("hidden",!!config()); }
+    function showApp(){ $("authView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("todayLabel").textContent=new Date().toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"short"}); }
+    $("toggleSignup").addEventListener("click",()=>{signupMode=!signupMode;$("authTitle").textContent=signupMode?"新規アカウント登録":"ログイン";$("authSubmit").textContent=signupMode?"登録する":"ログイン";$("toggleSignup").textContent=signupMode?"ログインに戻る":"新規登録";$("password").autocomplete=signupMode?"new-password":"current-password";});
+    $("authSubmit").addEventListener("click",async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("authMessage").textContent="メールアドレスとパスワードを入力してください。";return;}if(!supabaseClient){$("authMessage").textContent="Supabaseの接続設定が必要です。READMEの手順を確認してください。";return;}$("authMessage").textContent="処理中...";try{const result=signupMode?await supabaseClient.auth.signUp({email,password}):await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(signupMode&&!result.data.session){$("authMessage").textContent="確認メールを送信しました。メール内のリンクから登録を完了してください。";return;}currentUser=result.data.user;await loadRecords();showApp();}catch(e){$("authMessage").textContent=e.message||"認証に失敗しました。";}});
+    $("logoutBtn").addEventListener("click",async()=>{await supabaseClient.auth.signOut();currentUser=null;records=[];showAuth();});
+    const fields = {
+      meal:[["date","日付","date"],["name","メニュー名","text"],["mealType","食事区分","select:朝食,昼食,夕食,間食"],["calories","カロリー（kcal）","number"],["protein","たんぱく質（g）","number"],["fat","脂質（g）","number"],["carbs","炭水化物（g）","number"],["note","メモ","textarea"]],
+      weight:[["date","日付","date"],["weight","体重（kg）","number"],["note","メモ","textarea"]],
+      exercise:[["date","日付","date"],["name","運動内容","text"],["minutes","時間（分）","number"],["calories","消費カロリー（kcal・任意）","number"],["note","メモ","textarea"]],
+      todo:[["date","期限日","date"],["name","Todo","text"],["done","完了状態","select:未完了,完了"],["note","メモ","textarea"]],
+      shopping:[["date","購入日","date"],["name","食材・商品名","text"],["quantity","数量","text"],["price","価格（円）","number"],["purchased","購入状態","select:未購入,購入済み"],["note","メモ","textarea"]]
+    };
+    const titles={meal:"食事の記録",weight:"体重の記録",exercise:"運動の記録",todo:"Todoの管理",shopping:"買い物・食材の記録"};
+    function renderFields(){const defs=fields[activeTab];$("sectionTitle").textContent=titles[activeTab];$("dynamicFields").innerHTML=defs.map(([name,label,type])=>{let el=type==="textarea"?'<textarea name="'+name+'"></textarea>':type.startsWith("select:")?'<select name="'+name+'">'+type.slice(7).split(",").map(v=>'<option>'+v+'</option>').join("")+'</select>':'<input name="'+name+'" type="'+type+'" '+(type==="number"?'step="any"':'')+'>';return '<div class="field"><label>'+label+'</label>'+el+'</div>';}).join("");const dateInput=$('dynamicFields').querySelector('[name="date"]');if(dateInput)dateInput.value=today();}
+    function setTab(tab){activeTab=tab;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));$("dashboardPanel").classList.toggle("hidden",tab!=="dashboard");$("recordsPanel").classList.toggle("hidden",tab==="dashboard");if(tab!=="dashboard"){renderFields();renderList();}}
+    document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+    $("recordForm").addEventListener("submit",async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());for(const k of Object.keys(data)){if(data[k]==="")delete data[k];else if(["calories","protein","fat","carbs","weight","minutes","price"].includes(k))data[k]=Number(data[k]);}const {error}=await supabaseClient.from("tracker_records").insert({user_id:currentUser.id,kind:activeTab,entry_date:data.date||today(),data});if(error){alert("保存できませんでした: "+error.message);return;}e.target.reset();await loadRecords();renderList();renderDashboard();renderFields();});
+    async function loadRecords(){const {data,error}=await supabaseClient.from("tracker_records").select("*").order("entry_date",{ascending:false}).order("created_at",{ascending:false});if(error)throw error;records=data||[];}
+    function recordTitle(r){return r.data.name||r.data.weight+" kg"||r.kind;}
+    function renderList(){const list=records.filter(r=>r.kind===activeTab);$("recordCount").textContent=list.length+"件";$("recordList").innerHTML=list.length?list.map(r=>'<div class="record"><div><strong>'+escapeHtml(recordTitle(r))+'</strong><p>'+escapeHtml(r.entry_date||"")+' ・ '+escapeHtml(summary(r))+'</p></div><button class="btn danger" data-delete="'+r.id+'" aria-label="削除">削除</button></div>').join(""):'<div class="empty">まだ記録がありません。</div>';document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteRecord(b.dataset.delete)));}
+    function summary(r){const d=r.data;if(r.kind==="meal")return (d.mealType||"")+" / "+(d.calories??0)+" kcal / P "+(d.protein??0)+" g";if(r.kind==="weight")return (d.weight??"-")+" kg";if(r.kind==="exercise")return (d.minutes??0)+" 分";if(r.kind==="todo")return d.done==="完了"?"完了":"未完了";if(r.kind==="shopping")return (d.price??0)+" 円 / "+(d.purchased||"未購入");return "";}
+    function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    async function deleteRecord(id){if(!confirm("この記録を削除しますか？"))return;const {error}=await supabaseClient.from("tracker_records").delete().eq("id",id).eq("user_id",currentUser.id);if(error){alert(error.message);return;}await loadRecords();renderList();renderDashboard();}
+    function renderDashboard(){const todays=records.filter(r=>r.entry_date===today());const meals=todays.filter(r=>r.kind==="meal");const kcal=meals.reduce((s,r)=>s+(Number(r.data.calories)||0),0),protein=meals.reduce((s,r)=>s+(Number(r.data.protein)||0),0);$("calorieTotal").innerHTML=kcal+' <small>kcal</small>';$("proteinTotal").innerHTML=protein+' <small>g</small>';const latest=records.find(r=>r.kind==="weight");$("latestWeight").innerHTML=(latest?.data.weight??"--")+' <small>kg</small>';$("todayRecords").innerHTML=todays.length?todays.slice(0,8).map(r=>'<div class="record"><div><strong>'+escapeHtml(recordTitle(r))+'</strong><p>'+escapeHtml(titles[r.kind]||r.kind)+' ・ '+escapeHtml(summary(r))+'</p></div></div>').join(""):'<div class="empty">まだ記録がありません。</div>';const todos=records.filter(r=>r.kind==="todo"&&r.entry_date===today()&&r.data.done!=="完了");$("todayTodos").innerHTML=todos.length?todos.map(r=>'<div class="record"><div><strong>'+escapeHtml(r.data.name||"Todo")+'</strong><p>未完了</p></div></div>').join(""):'<div class="empty">未完了のTodoはありません。</div>';}
+    async function boot(){if(!initClient()){showAuth();return;}const {data}=await supabaseClient.auth.getSession();if(data.session){currentUser=data.session.user;try{await loadRecords();showApp();renderDashboard();}catch(e){showAuth("データベースの準備ができていません: "+e.message);}}else showAuth();}
+    if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));}
+    boot();
+  </script>
+</body>
+</html>
