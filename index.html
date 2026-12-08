@@ -37,7 +37,15 @@
       <div class="field"><label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" placeholder="8文字以上を推奨"></div>
       <div class="form-actions"><button class="btn" id="authSubmit">ログイン</button><button class="btn secondary" id="toggleSignup">新規登録</button></div>
       <p id="authMessage" class="error" role="status"></p>
-      <div id="configNotice" class="notice hidden">Supabaseの接続設定がまだありません。READMEの「Supabase設定」を完了するとログインできます。</div>
+      <div id="configNotice" class="notice hidden">Supabaseの接続設定がまだありません。下の「接続設定」から登録してください。</div>
+      <button type="button" class="btn ghost" id="toggleConfig" style="margin-top:8px">Supabase接続設定</button>
+      <div id="configPanel" class="hidden" style="margin-top:16px">
+        <div class="field"><label for="projectUrl">Supabase Project URL</label><input id="projectUrl" type="url" placeholder="https://xxxxxxxx.supabase.co"></div>
+        <div class="field"><label for="anonKey">Supabase anon / publishable key</label><textarea id="anonKey" placeholder="公開用キーを貼り付け"></textarea></div>
+        <p class="muted">service_role / secret keyは入力しないでください。接続情報はこの端末のブラウザに保存されます。</p>
+        <button type="button" class="btn" id="saveConfig">接続設定を保存</button>
+        <p id="configMessage" class="error" role="status"></p>
+      </div>
     </section>
   </main>
 
@@ -72,7 +80,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Supabase URL と anon key はアプリ内の設定画面から登録します。
+    // Supabase URL と公開用 anon / publishable key は接続設定画面から登録します。
     const CONFIG_KEY = "dietTrackerSupabaseConfig";
     let supabaseClient = null, currentUser = null, records = [], activeTab = "dashboard", signupMode = false;
     const $ = id => document.getElementById(id);
@@ -81,6 +89,8 @@
     function initClient(){ const c=config(); if(!c?.url || !c?.key || !window.supabase) return false; supabaseClient=window.supabase.createClient(c.url,c.key); return true; }
     function showAuth(message=""){ $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("authMessage").textContent=message; $("configNotice").classList.toggle("hidden",!!config()); }
     function showApp(){ $("authView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("todayLabel").textContent=new Date().toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"short"}); }
+    $("toggleConfig").addEventListener("click",()=>{$("configPanel").classList.toggle("hidden");const c=config();if(c){$("projectUrl").value=c.url;$("anonKey").value=c.key;}});
+    $("saveConfig").addEventListener("click",()=>{const url=$("projectUrl").value.trim().replace(/\/$/,""),key=$("anonKey").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){$("configMessage").textContent="Project URLと公開用キーを正しく入力してください。";return;}if(/service_role|secret/i.test(key)){ $("configMessage").textContent="secret / service_roleキーは使用できません。anon / publishable keyを入力してください。";return;}localStorage.setItem(CONFIG_KEY,JSON.stringify({url,key}));$("configMessage").textContent="保存しました。ページを再読み込みします。";setTimeout(()=>location.reload(),500);});
     $("toggleSignup").addEventListener("click",()=>{signupMode=!signupMode;$("authTitle").textContent=signupMode?"新規アカウント登録":"ログイン";$("authSubmit").textContent=signupMode?"登録する":"ログイン";$("toggleSignup").textContent=signupMode?"ログインに戻る":"新規登録";$("password").autocomplete=signupMode?"new-password":"current-password";});
     $("authSubmit").addEventListener("click",async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("authMessage").textContent="メールアドレスとパスワードを入力してください。";return;}if(!supabaseClient){$("authMessage").textContent="Supabaseの接続設定が必要です。READMEの手順を確認してください。";return;}$("authMessage").textContent="処理中...";try{const result=signupMode?await supabaseClient.auth.signUp({email,password}):await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(signupMode&&!result.data.session){$("authMessage").textContent="確認メールを送信しました。メール内のリンクから登録を完了してください。";return;}currentUser=result.data.user;await loadRecords();showApp();}catch(e){$("authMessage").textContent=e.message||"認証に失敗しました。";}});
     $("logoutBtn").addEventListener("click",async()=>{await supabaseClient.auth.signOut();currentUser=null;records=[];showAuth();});
