@@ -35,9 +35,16 @@ Supabaseの Project Settings → API（または Data API / API Keys）で次を
 
 アプリにはProject URLと公開用キーを設定します。**service_role / secret keyは絶対にアプリやGitHubに登録しないでください。**
 
-接続設定UIは次の実装段階で追加します。現時点のアプリは接続情報が未設定のため、ログインできません。
+ログイン画面の「Supabase接続設定」を開き、Project URLとanon / publishable keyを入力して保存します。設定値はこのブラウザのlocalStorageに保存されます。iPhoneとPCの両方で同じ接続設定を行ってください。
 
-## 4. GitHub Pagesで公開
+## 4. 自分専用にする
+
+1. Supabaseの Authentication → Sign In / Providers（または User Signups）を開きます。
+2. 最初に自分のアカウントを登録し、メール確認を完了します。
+3. 自分のアカウントでログインできることを確認してから、一般ユーザーの新規登録（Allow new users to sign up）を無効にします。
+4. これにより、以後は自分のアカウントだけが利用できます。RLSも有効なので、ユーザー間でデータは分離されます。
+
+## 5. GitHub Pagesで公開
 
 1. GitHubで `zono-1/diet-tracker` を開きます。
 2. Settings → Pages を開きます。
@@ -45,7 +52,7 @@ Supabaseの Project Settings → API（または Data API / API Keys）で次を
 4. Branch を `main`、フォルダーを `/ (root)` にして Save します。
 5. 公開処理が終わると `https://zono-1.github.io/diet-tracker/` で開けます。
 
-## 5. iPhoneに追加
+## 6. iPhoneに追加
 
 1. iPhoneのSafariで公開URLを開きます。
 2. 共有ボタンを押します。
