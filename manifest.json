@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Diet Tracker",
+  "short_name": "Diet Tracker",
+  "description": "食事・体重・運動・買い物をまとめて管理する減量トラッカー",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f4",
+  "theme_color": "#17251f",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
